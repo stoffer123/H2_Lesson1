@@ -11,53 +11,99 @@
 // Underviserens facitliste findes i KodestandardTjekliste-FACIT.md i denne
 // mappe — kig IKKE i den, før du selv har lavet øvelsen færdig.
 
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Security.Cryptography.X509Certificates;
 
 class ProductCalculator
 {
-    const int maxQuantity = 100;
-
+    public const int RabatGrænse = 500;
+    public const int RabatProcent = 15;
     static void Main(string[] args)
     {
-        Console.WriteLine("Indtast antal varer:");
-        int.TryParse(Console.ReadLine(), out int quantity);
+        List<VareEntry> indkøbsKurv = new(); 
 
-        Console.WriteLine("Indtast pris pr. vare:");
-        double.TryParse(Console.ReadLine(), out double price);
-
-        double totalPris = quantity * price;
-
-        if (totalPris > 500)
+        while (true)
         {
-            double y = totalPris * 0.15;
-            double z = totalPris - y;
-            Console.WriteLine("Rabat: " + y);
-            Console.WriteLine("Total: " + z);
-        }
-        else
-        {
-            Console.WriteLine("Total: " + totalPris);
+            Console.Write("Indtast varenavn: ");
+            string varenavn = Console.ReadLine() ?? "";
+
+            Console.Write("Indtast antal: ");
+            int.TryParse(Console.ReadLine(), out int antal);
+
+            Console.Write("Indtast pris pr enhed: ");
+            decimal.TryParse(Console.ReadLine(), out decimal prisPrEnhed);
+
+            VareEntry vare = new()
+            {
+                Navn = varenavn,
+                Antal = antal,
+                PrisPrEnhed = prisPrEnhed
+            };
+
+            indkøbsKurv.Add(vare);
+
+            if(!VilIndtasteEndnuEnVare())
+            {
+                break;
+            }
         }
 
-        string message = Calculate_Status(quantity);
-        Console.WriteLine(message);
+        decimal samletPris = 0;
+        foreach(var i in indkøbsKurv)
+        {
+            Console.WriteLine($"{i.Navn}: {i.Antal} stk á {i.PrisPrEnhed:N2}kr. = {i.GetTotalPris():N2}");
+            samletPris += i.GetTotalPris();
+        }
+
+        Console.WriteLine($"Samlet pris før rabat: {samletPris:N2} kr.");
+
+        if(samletPris < RabatGrænse)
+        {
+            Console.WriteLine("Ingen rabat (under 500)");
+        }
+        Console.WriteLine($"Samlet pris: {PrisMedRabat:N2}");
     }
 
-    static string Calculate_Status(int Quantity)
+    public static decimal PrisMedRabat(decimal pris)
     {
-        if (Quantity > 50)
-        {
-            return "Stor ordre";
-        }
-        return "Almindelig ordre";
+        return pris > RabatGrænse ? pris * (1 - RabatProcent / 100) : pris;
     }
+
+    public static bool VilIndtasteEndnuEnVare()
+    {
+        while(true)
+        {
+            Console.Write("Vil du registrere endnu en vare= (j/n): ");
+            switch(Console.ReadLine())
+            {
+                case "j":
+                    return true;
+                case "n":
+                    return false;
+
+                default:
+                    Console.WriteLine("Ugyldigt svar, prøv igen");
+                    break;
+            }
+        }
+    }
+
 }
 
 class Customer
 {
     public string Name { get; set; }
     public string PhoneNumber { get; set; }
+}
+
+
+class VareEntry
+{
+    public string Navn{ get; set; }
+    public int Antal{ get; set; }
+    public decimal PrisPrEnhed { get; set; }
+
+    public decimal GetTotalPris()
+    {
+        return Antal * PrisPrEnhed;
+    }
 }
