@@ -16,7 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-class productCalculator
+class ProductCalculator
 {
     const int maxQuantity = 100;
 
@@ -56,7 +56,7 @@ class productCalculator
     }
 }
 
-class customer
+class Customer
 {
     public string Name { get; set; }
     public string PhoneNumber { get; set; }
